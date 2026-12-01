@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function StayCard({ params }: { params: Promise<{ id: string }> }) {
   await requireStaff();
   const { id } = await params;
-  const { data: st } = await db().from('stays').select('*, persons(name)').eq('id', id).maybeSingle();
+  const { data: st } = await db().from('stays').select('*').eq('id', id).maybeSingle();
   if (!st) return <p>Soggiorno non trovato.</p>;
   const h = await headers();
   const host = h.get('x-forwarded-host') || h.get('host');
@@ -19,7 +19,7 @@ export default async function StayCard({ params }: { params: Promise<{ id: strin
       <div className="card space-y-3 text-center">
         <p className="font-display text-2xl font-bold">{process.env.HOTEL_NAME || 'Hotel'}</p>
         <p className="text-sm">
-          {st.persons.map((p: any) => p.name).join(', ')}<br />
+          {st.guests} {st.guests === 1 ? 'persona' : 'persone'}<br />
           {fmtDate(st.check_in, 'it', { day: 'numeric', month: 'long' })} – {fmtDate(st.check_out, 'it', { day: 'numeric', month: 'long' })}
         </p>
         <div className="rounded-xl bg-foam p-4">

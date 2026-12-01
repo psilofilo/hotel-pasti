@@ -19,6 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                   <Link href="/admin/menu" className={link}>Menu</Link>
                   <Link href="/admin/dishes" className={link}>Piatti</Link>
                   <Link href="/admin/events" className={link}>Eventi</Link>
+                  <Link href="/admin/import" className={link}>Importa</Link>
                 </>
               )}
               <Link href="/admin/report" className={link}>Riepilogo cucina</Link>

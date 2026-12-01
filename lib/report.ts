@@ -2,8 +2,7 @@ import { db } from './supabase';
 
 export type Item = { name: string; qty: number };
 export type Row = {
-  room: string; guests: number; people: string[];
-  allergic: { name: string; allergens: string[]; notes: string }[];
+  room: string; guests: number; allergens: string[]; notes: string;
   status: 'todo' | 'compilato' | 'non_mangia'; primi: Item[]; secondi: Item[];
 };
 export type Total = { course: 'primo' | 'secondo'; name: string; count: number; fixed: boolean; allergens: string[] };
@@ -20,7 +19,7 @@ export async function buildReport(date: string): Promise<MealReport[]> {
   const sb = db();
   const [{ data: meals }, { data: stays }, { data: dishes }] = await Promise.all([
     sb.from('meals').select('*').eq('meal_date', date),
-    sb.from('stays').select('id,room,persons(id,name,allergens,notes)').lte('check_in', date).gte('check_out', date),
+    sb.from('stays').select('id,room,guests,allergens,notes').lte('check_in', date).gte('check_out', date),
     sb.from('dishes').select('*'),
   ]);
   const dmap = new Map<string, any>((dishes || []).map((d: any) => [d.id, d]));
@@ -52,9 +51,7 @@ export async function buildReport(date: string): Promise<MealReport[]> {
           tot.set(it.dish_id, cur);
         }
         rows.push({
-          room: s.room, guests: s.persons.length, people: s.persons.map((p: any) => p.name),
-          allergic: s.persons.filter((p: any) => (p.allergens || []).length || p.notes)
-            .map((p: any) => ({ name: p.name, allergens: p.allergens || [], notes: p.notes || '' })),
+          room: s.room, guests: s.guests, allergens: s.allergens || [], notes: s.notes || '',
           status, primi, secondi,
         });
       }

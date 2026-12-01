@@ -44,9 +44,9 @@ export async function requireGuest() {
   const s = await getSession();
   if (!s || s.role !== 'guest') redirect('/login');
   const today = romeToday();
-  const { data } = await db().from('stays').select('id,room,check_in,check_out').eq('id', (s as any).stayId).maybeSingle();
+  const { data } = await db().from('stays').select('id,room,check_in,check_out,guests,allergens,notes').eq('id', (s as any).stayId).maybeSingle();
   if (!data || data.check_out < today) redirect('/login');
-  return data as { id: string; room: string; check_in: string; check_out: string };
+  return data as { id: string; room: string; check_in: string; check_out: string; guests: number; allergens: string[]; notes: string };
 }
 
 /** Pagine/azioni del personale. onlyAdmin=false permette anche la cucina (solo report) */

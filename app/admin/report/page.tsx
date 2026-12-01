@@ -72,7 +72,7 @@ export default async function Report({ searchParams }: { searchParams: Promise<{
                         <tbody>
                           {r.totals.filter((t) => t.course === c).map((t, i) => (
                             <tr key={i} className="border-b border-navy/10">
-                              <td className="py-1.5">{t.name}{t.fixed && <span className="chip ml-2">alternativa</span>}</td>
+                              <td className="py-1.5">{t.name}{t.fixed && <span className="chip ml-2">variazione</span>}</td>
                               <td className="py-1.5 text-right text-lg font-bold">{t.count}</td>
                             </tr>
                           ))}
@@ -84,20 +84,15 @@ export default async function Report({ searchParams }: { searchParams: Promise<{
                 </div>
               </div>
 
-              {r.rows.some((x) => x.status !== 'non_mangia' && x.allergic.length) && (
+              {r.rows.some((x) => x.status !== 'non_mangia' && (x.allergens.length || x.notes)) && (
                 <div className="card ring-2 ring-red-300">
                   <h3 className="text-lg font-bold text-red-800">⚠ Allergie e intolleranze</h3>
                   <ul className="mt-2 space-y-2">
-                    {r.rows.filter((x) => x.status !== 'non_mangia' && x.allergic.length).map((x, i) => (
+                    {r.rows.filter((x) => x.status !== 'non_mangia' && (x.allergens.length || x.notes)).map((x, i) => (
                       <li key={i} className="text-sm">
-                        <b>Camera {x.room}</b>{x.status === 'todo' && <span className="chip ml-2">non ha ancora ordinato</span>}
-                        {x.allergic.map((a, j) => (
-                          <span key={j} className="block">
-                            {a.name}:
-                            <span className="ml-2 inline-flex flex-wrap gap-1">{a.allergens.map((k) => <span key={k} className="chip-warn">{labels[k]}</span>)}</span>
-                            {a.notes && <span className="ml-2">“{a.notes}”</span>}
-                          </span>
-                        ))}
+                        <b>Camera {x.room}</b> ({x.guests} pers.){x.status === 'todo' && <span className="chip ml-2">non ha ancora ordinato</span>}
+                        <span className="ml-2 inline-flex flex-wrap gap-1">{x.allergens.map((k) => <span key={k} className="chip-warn">{labels[k]}</span>)}</span>
+                        {x.notes && <span className="block">“{x.notes}”</span>}
                         {(x.primi.length > 0 || x.secondi.length > 0) && <span className="block text-navy/70">{fmtItems([...x.primi, ...x.secondi])}</span>}
                       </li>
                     ))}

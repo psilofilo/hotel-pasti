@@ -4,7 +4,7 @@ import { getLang, dictFor, pick } from '@/lib/i18n';
 import { allergenLabels } from '@/lib/allergens';
 import { addDays, fmtDate, fmtTime, romeToday, windowState } from '@/lib/time';
 import OrderForm, { type D } from '@/components/OrderForm';
-import PersonAllergies from '@/components/PersonAllergies';
+import RoomAllergies from '@/components/RoomAllergies';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +16,6 @@ export default async function OrderPage() {
   const today = romeToday();
   const sb = db();
 
-  const { data: persons } = await sb.from('persons').select('id,name,allergens,notes').eq('stay_id', stay.id).order('name');
   const { data: meals } = await sb.from('meals').select('*')
     .gte('meal_date', today > stay.check_in ? today : stay.check_in)
     .lte('meal_date', addDays(today, 2)).lte('meal_date', stay.check_out)
@@ -42,11 +41,7 @@ export default async function OrderPage() {
       <section className="card">
         <h2 className="text-xl font-bold">{t.allergies_title}</h2>
         <p className="mb-3 text-navy/70">{t.allergies_hint}</p>
-        <div className="space-y-3">
-          {(persons || []).map((p: any) => (
-            <PersonAllergies key={p.id} person={p} labels={labels} t={t} />
-          ))}
-        </div>
+        <RoomAllergies allergens={stay.allergens || []} notes={stay.notes || ''} labels={labels} t={t} />
       </section>
 
       {mealList.length === 0 && <p className="card">{t.no_meals}</p>}
@@ -67,7 +62,7 @@ export default async function OrderPage() {
             <OrderForm
               mealId={m.id} state={windowState(m.opens_at, m.closes_at)} closesAt={m.closes_at}
               opensAtLabel={fmtTime(m.opens_at, lang)}
-              persons={(persons || []).map((p: any) => ({ id: p.id, name: p.name, allergens: p.allergens || [] }))}
+              guests={stay.guests} allergens={stay.allergens || []}
               primi={dishes.filter((d: any) => d.course === 'primo').map(toD)}
               secondi={dishes.filter((d: any) => d.course === 'secondo').map(toD)}
               altPrimi={altPrimi} altSecondi={altSecondi} initial={initial} t={t} labels={labels}

@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { saveOrderAction } from '@/app/actions';
 
 export type D = { id: string; name: string; desc: string; allergens: string[] };
-export type P = { id: string; name: string; allergens: string[] };
 export type Init = { status: 'compilato' | 'non_mangia' | null; qty: Record<string, number> };
 
 type Props = {
@@ -12,7 +11,8 @@ type Props = {
   state: 'upcoming' | 'open' | 'closed';
   closesAt: string;
   opensAtLabel: string;
-  persons: P[];
+  guests: number;
+  allergens: string[];
   primi: D[]; altPrimi: D[]; secondi: D[]; altSecondi: D[];
   initial: Init;
   t: Record<string, string>;
@@ -35,11 +35,11 @@ function Countdown({ closesAt, label }: { closesAt: string; label: string }) {
   return <span className="chip bg-sun/40 font-semibold">{label} {left}</span>;
 }
 
-function Dish({ d, qty, readOnly, persons, labels, onChange }: {
-  d: D; qty: number; readOnly: boolean; persons: P[]; labels: Record<string, string>; onChange: (n: number) => void;
+function Dish({ d, qty, readOnly, canAdd, allergens, labels, onChange }: {
+  d: D; qty: number; readOnly: boolean; canAdd: boolean; allergens: string[]; labels: Record<string, string>; onChange: (n: number) => void;
 }) {
   const sel = qty > 0;
-  const roomAllergens = new Set(persons.flatMap((p) => p.allergens));
+  const roomAllergens = new Set(allergens);
   return (
     <div className={`flex items-center justify-between gap-3 rounded-xl p-3 ring-1 ${sel ? 'bg-navy text-white ring-navy' : 'bg-white ring-navy/20'}`}>
       <div className="min-w-0">
@@ -62,7 +62,7 @@ function Dish({ d, qty, readOnly, persons, labels, onChange }: {
         )}
         <span className="w-8 text-center text-xl font-bold" aria-live="polite">{qty}</span>
         {!readOnly && (
-          <button type="button" aria-label="+" disabled={qty >= 20} onClick={() => onChange(qty + 1)}
+          <button type="button" aria-label="+" disabled={!canAdd} onClick={() => onChange(qty + 1)}
             className={`h-10 w-10 rounded-full text-xl font-bold ring-1 ${sel ? 'bg-white text-navy ring-white' : 'bg-navy text-white ring-navy'}`}>+</button>
         )}
       </div>
@@ -85,11 +85,9 @@ export default function OrderForm(p: Props) {
   const nSecondi = sum([...p.secondi, ...p.altSecondi]);
 
   const warnings = all.filter((d) => (qty[d.id] || 0) > 0).flatMap((d) =>
-    p.persons.flatMap((person) =>
-      d.allergens.filter((a) => person.allergens.includes(a)).map((a) => `${d.name}: ${labels(a)} (${person.name})`),
-    ),
-  );
-  function labels(a: string) { return p.labels[a]; }
+    d.allergens.filter((a) => p.allergens.includes(a)).map((a) => `${d.name}: ${p.labels[a]}`));
+  const canAddPrimo = nPrimi < p.guests;
+  const canAddSecondo = nSecondi < p.guests;
 
   function change(id: string, n: number) {
     setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(20, n)) }));
@@ -110,15 +108,18 @@ export default function OrderForm(p: Props) {
     });
   }
 
-  const course = (title: string, day: D[], alt: D[]) => (
+  const course = (title: string, day: D[], alt: D[], used: number, canAdd: boolean) => (
     <div className="mt-5">
-      <h4 className="font-display text-xl font-bold">{title}</h4>
+      <h4 className="flex items-baseline justify-between font-display text-xl font-bold">
+        {title}
+        <span className={`text-base ${used >= p.guests ? 'text-green-700' : 'text-navy/70'}`}>{used} / {p.guests}</span>
+      </h4>
       <div className="mt-2 space-y-2">
-        {day.map((d) => <Dish key={d.id} d={d} qty={qty[d.id] || 0} readOnly={readOnly} persons={p.persons} labels={p.labels} onChange={(n) => change(d.id, n)} />)}
+        {day.map((d) => <Dish key={d.id} d={d} qty={qty[d.id] || 0} readOnly={readOnly} canAdd={canAdd} allergens={p.allergens} labels={p.labels} onChange={(n) => change(d.id, n)} />)}
       </div>
       <p className="mb-2 mt-3 text-sm font-semibold text-navy/70">{t.always}</p>
       <div className="space-y-2">
-        {alt.map((d) => <Dish key={d.id} d={d} qty={qty[d.id] || 0} readOnly={readOnly} persons={p.persons} labels={p.labels} onChange={(n) => change(d.id, n)} />)}
+        {alt.map((d) => <Dish key={d.id} d={d} qty={qty[d.id] || 0} readOnly={readOnly} canAdd={canAdd} allergens={p.allergens} labels={p.labels} onChange={(n) => change(d.id, n)} />)}
       </div>
     </div>
   );
@@ -134,11 +135,11 @@ export default function OrderForm(p: Props) {
         {p.state === 'upcoming' && <span className="chip">{t.not_open} · {t.opens_at} {p.opensAtLabel}</span>}
         {p.state === 'closed' && <span className="chip">{t.closed}</span>}
         <span className={`chip font-semibold ${badge[0]}`}>{badge[1]}</span>
-        <span className="chip">{t.people_room}: {p.persons.length}</span>
+        <span className="chip">{t.people_room}: {p.guests}</span>
       </div>
       {p.state === 'open' && <p className="mt-2 text-sm text-navy/70">{t.qty_hint}</p>}
-      {course(t.first, p.primi, p.altPrimi)}
-      {course(t.second, p.secondi, p.altSecondi)}
+      {course(t.first, p.primi, p.altPrimi, nPrimi, canAddPrimo)}
+      {course(t.second, p.secondi, p.altSecondi, nSecondi, canAddSecondo)}
       {warnings.length > 0 && (
         <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800">⚠ {t.warn_allergen}: {warnings.join(' · ')}</p>
       )}

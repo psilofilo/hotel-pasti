@@ -20,12 +20,12 @@ export async function GET(req: Request) {
   const r = (await buildReport(date)).find((x) => x.type === meal)!;
   const lines: string[][] = [];
   if (type === 'totali') {
-    lines.push(['Data', 'Pasto', 'Portata', 'Piatto', 'Porzioni', 'Alternativa']);
+    lines.push(['Data', 'Pasto', 'Portata', 'Piatto', 'Porzioni', 'Variazione']);
     for (const t of r.totals) lines.push([date, meal, t.course, t.name, String(t.count), t.fixed ? 'si' : 'no']);
   } else {
     lines.push(['Data', 'Pasto', 'Camera', 'Persone', 'Stato', 'Primi', 'Secondi', 'Allergie e note']);
     for (const x of r.rows) {
-      const allergies = x.allergic.map((a) => `${a.name}: ${[...a.allergens.map((k) => labels[k]), a.notes].filter(Boolean).join(', ')}`).join(' | ');
+      const allergies = [...x.allergens.map((k) => labels[k]), x.notes].filter(Boolean).join(', ');
       lines.push([date, meal, x.room, String(x.guests), STATUS[x.status], fmtItems(x.primi), fmtItems(x.secondi), allergies]);
     }
   }

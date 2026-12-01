@@ -1,5 +1,6 @@
 import { ALLERGENS } from '@/lib/allergens';
 import { saveDish } from '@/app/admin/actions';
+import TranslateButton from './TranslateButton';
 
 export default function DishForm({ dish }: { dish?: any }) {
   const d = dish || {};
@@ -16,8 +17,9 @@ export default function DishForm({ dish }: { dish?: any }) {
       </div>
       <label className="flex items-center gap-2 pt-6 text-sm font-medium sm:col-span-2">
         <input type="checkbox" name="fixed" defaultChecked={!!d.fixed} className="h-5 w-5" />
-        Alternativa sempre disponibile (non va inserita nel menu del giorno)
+        Variazione sempre disponibile (non va inserita nel menu del giorno)
       </label>
+      <div className="col-span-full"><TranslateButton /></div>
       {(['it', 'en', 'de', 'fr'] as const).map((l) => (
         <div key={l}>
           <label className="label">Nome ({l.toUpperCase()}){l === 'it' ? ' *' : ''}</label>

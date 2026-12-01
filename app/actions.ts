@@ -52,17 +52,18 @@ export async function saveOrderAction(
     p_stay: stay.id, p_meal: mealId, p_status: skip ? 'non_mangia' : 'compilato',
     p_items: skip ? [] : clean, p_bypass: false,
   });
-  if (error) return { ok: false, error: String(error.message).includes('orders_closed') ? 'err_closed' : 'err_generic' };
+  if (error) const msg = String(error.message);
+    return { ok: false, error: msg.includes('orders_closed') ? 'err_closed' : msg.includes('too_many') ? 'err_too_many' : 'err_generic' };
   revalidatePath('/ordina');
   return { ok: true };
 }
 
-export async function updatePersonAction(personId: string, allergens: string[], notes: string) {
+export async function updateStayAllergiesAction(allergens: string[], notes: string) {
   const stay = await requireGuest();
-  const clean = allergens.filter((a) => ALLERGEN_KEYS.includes(a));
-  const { error } = await db().from('persons')
-    .update({ allergens: clean, notes: notes.slice(0, 500) })
-    .eq('id', personId).eq('stay_id', stay.id);
+  const clean = (allergens || []).filter((a) => ALLERGEN_KEYS.includes(a));
+  const { error } = await db().from('stays')
+    .update({ allergens: clean, notes: String(notes || '').slice(0, 500) })
+    .eq('id', stay.id);
   if (error) return { ok: false };
   revalidatePath('/ordina');
   return { ok: true };

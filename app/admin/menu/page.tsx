@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { requireStaff } from '@/lib/session';
 import { db } from '@/lib/supabase';
 import { addDays, fmtDate, romeToday, romeToUtcIso, utcToRomeLocal } from '@/lib/time';
-import { saveMenu } from '../actions';
+import { saveMenu, copyMenu } from '../actions';
+import DishPicker from '@/components/DishPicker';
 
 export const dynamic = 'force-dynamic';
 
-export default async function MenuAdmin({ searchParams }: { searchParams: Promise<{ date?: string; saved?: string; e?: string }> }) {
+export default async function MenuAdmin({ searchParams }: { searchParams: Promise<{ date?: string; saved?: string; e?: string; copied?: string }> }) {
   await requireStaff();
   const sp = await searchParams;
   const date = sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : addDays(romeToday(), 1);
@@ -31,7 +32,18 @@ export default async function MenuAdmin({ searchParams }: { searchParams: Promis
         <p className="w-full text-lg font-semibold capitalize">{fmtDate(date, 'it', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
       </div>
       {sp.saved && <p className="rounded-xl bg-green-50 p-3 text-green-800">Menu di {sp.saved} salvato.</p>}
-      {sp.e && <p className="rounded-xl bg-red-50 p-3 text-red-800">{sp.e === '2' ? "L'orario di chiusura deve essere dopo l'apertura." : 'Compila apertura e chiusura.'}</p>}
+      {sp.copied && <p className="rounded-xl bg-green-50 p-3 text-green-800">Menu copiato. Controlla i piatti e gli orari qui sotto.</p>}
+      {sp.e === '3' && <p className="rounded-xl bg-red-50 p-3 text-red-800">Nessun menu trovato nel giorno scelto per la copia.</p>}
+      <form action={copyMenu} className="card flex flex-wrap items-end gap-3">
+        <input type="hidden" name="to" value={date} />
+        <div>
+          <label className="label">Copia il menu (pranzo e cena) da un altro giorno</label>
+          <input type="date" name="from" required className="input" />
+        </div>
+        <button className="btn-ghost">Copia su questo giorno</button>
+        <p className="w-full text-sm text-navy/60">Sostituisce i piatti di pranzo e cena di questo giorno con quelli del giorno scelto.</p>
+      </form>
+      {(sp.e === '1' || sp.e === '2') && <p className="rounded-xl bg-red-50 p-3 text-red-800">{sp.e === '2' ? "L'orario di chiusura deve essere dopo l'apertura." : 'Compila apertura e chiusura.'}</p>}
       {(!dishes || !dishes.length) && (
         <p className="rounded-xl bg-sun/30 p-3">Non hai ancora piatti del giorno: <Link className="underline" href="/admin/dishes">inseriscili qui</Link>.</p>
       )}
@@ -49,14 +61,10 @@ export default async function MenuAdmin({ searchParams }: { searchParams: Promis
             {(['primo', 'secondo'] as const).map((course) => (
               <fieldset key={course}>
                 <legend className="label">{course === 'primo' ? 'Primi (di solito 3)' : 'Secondi (di solito 3)'}</legend>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {(dishes || []).filter((d: any) => d.course === course).map((d: any) => (
-                    <label key={d.id} className="flex items-center gap-2 rounded-xl bg-white p-2.5 ring-1 ring-navy/20">
-                      <input type="checkbox" name="dish" value={d.id} defaultChecked={selected.includes(d.id)} className="h-5 w-5" />
-                      {d.name_it}
-                    </label>
-                  ))}
-                </div>
+                <DishPicker
+                  dishes={(dishes || []).filter((d: any) => d.course === course).map((d: any) => ({ id: d.id, name: d.name_it, review: !!d.needs_review }))}
+                  selected={selected}
+                />
               </fieldset>
             ))}
             <div className="grid gap-3 sm:grid-cols-2">

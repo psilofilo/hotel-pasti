@@ -28,16 +28,16 @@ const it = {
   open_until: 'Gli ordini sono aperti fino alle', go_order: 'Scegliete i piatti',
   orders_info: 'Potete scegliere i piatti dalle 18:00 alle 22:00 del giorno prima.',
   lunch: 'Pranzo', dinner: 'Cena', first: 'Primi', second: 'Secondi',
-  of_the_day: 'Piatti del giorno', always: 'Non vi convince nulla? Alternative sempre disponibili',
+  of_the_day: 'Piatti del giorno', always: 'Non vi convince nulla? Variazioni sempre disponibili',
   skip_meal: 'Non mangiamo', save: 'Salva', save_order: 'Salva ordine', saved: 'Salvato', saving: 'Salvataggio…',
   status_todo: 'Da compilare', status_done: 'Compilato', status_skip: 'Non mangiate',
   closes_in: 'Chiude tra', opens_at: 'Si apre alle', closed: 'Ordini chiusi', not_open: 'Non ancora aperti',
   allergies_title: 'Allergie e intolleranze',
-  allergies_hint: 'Per ogni persona della camera, selezionate le allergie e scrivete altre intolleranze: la cucina le vedrà.',
+  allergies_hint: 'Indicate le allergie e le intolleranze presenti in camera: la cucina le vedrà.',
   other_notes: 'Altre intolleranze o note', warn_allergen: 'Attenzione, in camera c\'è chi è allergico a',
   no_meals: 'Al momento non ci sono pasti da ordinare.', err_closed: 'Gli ordini per questo pasto sono chiusi.',
   err_generic: 'Qualcosa è andato storto. Riprova.', err_empty: 'Scegliete almeno un piatto oppure premete "Non mangiamo".',
-  none: 'Nessuno', portions: 'porzioni', people_room: 'Persone in camera', qty_hint: 'Scegliete quante porzioni per ogni piatto.',
+  none: 'Nessuno', portions: 'porzioni', people_room: 'Persone in camera', err_too_many: 'Per ogni portata il totale non può superare il numero di persone in camera.', today_menu: 'Il vostro menu di oggi', no_order_today: 'Nessun ordine registrato', variation: 'variazione', guests_label: 'persone', qty_hint: 'Scegliete le porzioni: per i primi e per i secondi il totale (variazioni comprese) non può superare le persone in camera.',
 };
 const en: typeof it = {
   login_title: 'Sign in', login_sub: 'Enter your room number and the PIN you received at the reception.',
@@ -53,11 +53,11 @@ const en: typeof it = {
   status_todo: 'To do', status_done: 'Done', status_skip: "You won't eat",
   closes_in: 'Closes in', opens_at: 'Opens at', closed: 'Orders closed', not_open: 'Not open yet',
   allergies_title: 'Allergies and intolerances',
-  allergies_hint: 'For each person in the room, select allergies and write any other intolerance: the kitchen will see them.',
+  allergies_hint: 'Tell us about allergies and intolerances in the room: the kitchen will see them.',
   other_notes: 'Other intolerances or notes', warn_allergen: 'Warning, someone in your room is allergic to',
   no_meals: 'There are no meals to order right now.', err_closed: 'Orders for this meal are closed.',
   err_generic: 'Something went wrong. Please try again.', err_empty: 'Choose at least one dish or press "We won\'t eat".',
-  none: 'None', portions: 'portions', people_room: 'People in the room', qty_hint: 'Choose how many portions of each dish.',
+  none: 'None', portions: 'portions', people_room: 'People in the room', err_too_many: 'For each course the total cannot exceed the number of people in the room.', today_menu: 'Your menu for today', no_order_today: 'No order registered', variation: 'variation', guests_label: 'people', qty_hint: 'Choose portions: for first and for second courses the total (variations included) cannot exceed the people in the room.',
 };
 const de: typeof it = {
   login_title: 'Anmelden', login_sub: 'Geben Sie Ihre Zimmernummer und die PIN von der Rezeption ein.',
@@ -73,11 +73,11 @@ const de: typeof it = {
   status_todo: 'Offen', status_done: 'Erledigt', status_skip: 'Sie essen nicht',
   closes_in: 'Schließt in', opens_at: 'Öffnet um', closed: 'Bestellung geschlossen', not_open: 'Noch nicht geöffnet',
   allergies_title: 'Allergien und Unverträglichkeiten',
-  allergies_hint: 'Wählen Sie für jede Person im Zimmer die Allergien und schreiben Sie weitere Unverträglichkeiten: die Küche sieht sie.',
+  allergies_hint: 'Teilen Sie uns Allergien und Unverträglichkeiten im Zimmer mit: die Küche sieht sie.',
   other_notes: 'Weitere Unverträglichkeiten oder Hinweise', warn_allergen: 'Achtung, jemand im Zimmer ist allergisch gegen',
   no_meals: 'Derzeit gibt es keine Mahlzeiten zu bestellen.', err_closed: 'Die Bestellung für diese Mahlzeit ist geschlossen.',
   err_generic: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', err_empty: 'Wählen Sie mindestens ein Gericht oder drücken Sie "Wir essen nicht".',
-  none: 'Keines', portions: 'Portionen', people_room: 'Personen im Zimmer', qty_hint: 'Wählen Sie, wie viele Portionen von jedem Gericht.',
+  none: 'Keines', portions: 'Portionen', people_room: 'Personen im Zimmer', err_too_many: 'Pro Gang darf die Summe die Anzahl der Personen im Zimmer nicht überschreiten.', today_menu: 'Ihr Menü für heute', no_order_today: 'Keine Bestellung vorhanden', variation: 'Variante', guests_label: 'Personen', qty_hint: 'Wählen Sie die Portionen: pro Gang darf die Summe (Varianten inbegriffen) die Personen im Zimmer nicht überschreiten.',
 };
 const fr: typeof it = {
   login_title: 'Connexion', login_sub: 'Saisissez votre numéro de chambre et le code PIN reçu à la réception.',
@@ -93,11 +93,11 @@ const fr: typeof it = {
   status_todo: 'À remplir', status_done: 'Rempli', status_skip: 'Vous ne mangez pas',
   closes_in: 'Ferme dans', opens_at: 'Ouvre à', closed: 'Commandes fermées', not_open: 'Pas encore ouvert',
   allergies_title: 'Allergies et intolérances',
-  allergies_hint: 'Pour chaque personne de la chambre, sélectionnez les allergies et indiquez les autres intolérances : la cuisine les verra.',
+  allergies_hint: 'Indiquez les allergies et intolérances présentes dans la chambre : la cuisine les verra.',
   other_notes: 'Autres intolérances ou remarques', warn_allergen: 'Attention, quelqu\'un dans la chambre est allergique à',
   no_meals: 'Aucun repas à commander pour le moment.', err_closed: 'Les commandes pour ce repas sont fermées.',
   err_generic: 'Une erreur est survenue. Veuillez réessayer.', err_empty: 'Choisissez au moins un plat ou appuyez sur « Nous ne mangeons pas ».',
-  none: 'Aucun', portions: 'portions', people_room: 'Personnes dans la chambre', qty_hint: 'Choisissez le nombre de portions pour chaque plat.',
+  none: 'Aucun', portions: 'portions', people_room: 'Personnes dans la chambre', err_too_many: 'Pour chaque plat, le total ne peut pas dépasser le nombre de personnes dans la chambre.', today_menu: 'Votre menu d\'aujourd\'hui', no_order_today: 'Aucune commande enregistrée', variation: 'variante', guests_label: 'personnes', qty_hint: 'Choisissez les portions : pour chaque plat, le total (variantes incluses) ne peut pas dépasser les personnes dans la chambre.',
 };
 
 export type Dict = typeof it;
