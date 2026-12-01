@@ -52,8 +52,10 @@ export async function saveOrderAction(
     p_stay: stay.id, p_meal: mealId, p_status: skip ? 'non_mangia' : 'compilato',
     p_items: skip ? [] : clean, p_bypass: false,
   });
-  if (error) const msg = String(error.message);
+  if (error) {
+    const msg = String(error.message);
     return { ok: false, error: msg.includes('orders_closed') ? 'err_closed' : msg.includes('too_many') ? 'err_too_many' : 'err_generic' };
+  }
   revalidatePath('/ordina');
   return { ok: true };
 }
