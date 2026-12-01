@@ -1,7 +1,7 @@
 import { cookies, headers } from 'next/headers';
 
-export type Lang = 'it' | 'en' | 'de';
-export const LANGS: Lang[] = ['it', 'en', 'de'];
+export type Lang = 'it' | 'en' | 'de' | 'fr';
+export const LANGS: Lang[] = ['it', 'en', 'de', 'fr'];
 
 export async function getLang(): Promise<Lang> {
   const c = (await cookies()).get('lang')?.value as Lang | undefined;
@@ -24,20 +24,20 @@ const it = {
   room: 'Camera', pin: 'PIN', enter: 'Entra', bad_login: 'Camera o PIN non corretti.',
   too_many: 'Troppi tentativi. Riprova tra qualche minuto.', logout: 'Esci', home: 'Home', order: 'Ordina i pasti',
   welcome: 'Benvenuti', weather: 'Il tempo a Cesenatico', now: 'Adesso', rain: 'pioggia',
-  events: 'Eventi a Cesenatico', no_events: 'Nessun evento in programma durante il tuo soggiorno.',
-  open_until: 'Gli ordini sono aperti fino alle', go_order: 'Scegli i tuoi piatti',
-  orders_info: 'Puoi scegliere i piatti dalle 18:00 alle 22:00 del giorno prima.',
-  lunch: 'Pranzo', dinner: 'Cena', first: 'Primo', second: 'Secondo',
-  of_the_day: 'Piatti del giorno', always: 'Non ti convince nulla? Alternative sempre disponibili',
-  skip_meal: 'Non mangio', save: 'Salva', saved: 'Salvato', saving: 'Salvataggio…',
-  status_todo: 'Da compilare', status_done: 'Compilato', status_skip: 'Non mangi',
+  events: 'Eventi a Cesenatico', no_events: 'Nessun evento in programma durante il vostro soggiorno.',
+  open_until: 'Gli ordini sono aperti fino alle', go_order: 'Scegliete i piatti',
+  orders_info: 'Potete scegliere i piatti dalle 18:00 alle 22:00 del giorno prima.',
+  lunch: 'Pranzo', dinner: 'Cena', first: 'Primi', second: 'Secondi',
+  of_the_day: 'Piatti del giorno', always: 'Non vi convince nulla? Alternative sempre disponibili',
+  skip_meal: 'Non mangiamo', save: 'Salva', save_order: 'Salva ordine', saved: 'Salvato', saving: 'Salvataggio…',
+  status_todo: 'Da compilare', status_done: 'Compilato', status_skip: 'Non mangiate',
   closes_in: 'Chiude tra', opens_at: 'Si apre alle', closed: 'Ordini chiusi', not_open: 'Non ancora aperti',
   allergies_title: 'Allergie e intolleranze',
-  allergies_hint: 'Seleziona le allergie e scrivi altre intolleranze: la cucina le vedrà.',
-  other_notes: 'Altre intolleranze o note', warn_allergen: 'Attenzione, questo piatto contiene',
+  allergies_hint: 'Per ogni persona della camera, selezionate le allergie e scrivete altre intolleranze: la cucina le vedrà.',
+  other_notes: 'Altre intolleranze o note', warn_allergen: 'Attenzione, in camera c\'è chi è allergico a',
   no_meals: 'Al momento non ci sono pasti da ordinare.', err_closed: 'Gli ordini per questo pasto sono chiusi.',
-  err_generic: 'Qualcosa è andato storto. Riprova.', err_empty: 'Scegli almeno un piatto oppure premi "Non mangio".',
-  none: 'Nessuno', on: 'il',
+  err_generic: 'Qualcosa è andato storto. Riprova.', err_empty: 'Scegliete almeno un piatto oppure premete "Non mangiamo".',
+  none: 'Nessuno', portions: 'porzioni', people_room: 'Persone in camera', qty_hint: 'Scegliete quante porzioni per ogni piatto.',
 };
 const en: typeof it = {
   login_title: 'Sign in', login_sub: 'Enter your room number and the PIN you received at the reception.',
@@ -47,17 +47,17 @@ const en: typeof it = {
   events: 'Events in Cesenatico', no_events: 'No events scheduled during your stay.',
   open_until: 'Orders are open until', go_order: 'Choose your dishes',
   orders_info: 'You can choose your dishes from 6 pm to 10 pm on the day before.',
-  lunch: 'Lunch', dinner: 'Dinner', first: 'First course', second: 'Second course',
+  lunch: 'Lunch', dinner: 'Dinner', first: 'First courses', second: 'Second courses',
   of_the_day: 'Dishes of the day', always: 'Nothing for you? Always available alternatives',
-  skip_meal: "I won't eat", save: 'Save', saved: 'Saved', saving: 'Saving…',
+  skip_meal: "We won't eat", save: 'Save', save_order: 'Save order', saved: 'Saved', saving: 'Saving…',
   status_todo: 'To do', status_done: 'Done', status_skip: "You won't eat",
   closes_in: 'Closes in', opens_at: 'Opens at', closed: 'Orders closed', not_open: 'Not open yet',
   allergies_title: 'Allergies and intolerances',
-  allergies_hint: 'Select your allergies and write any other intolerance: the kitchen will see them.',
-  other_notes: 'Other intolerances or notes', warn_allergen: 'Warning, this dish contains',
+  allergies_hint: 'For each person in the room, select allergies and write any other intolerance: the kitchen will see them.',
+  other_notes: 'Other intolerances or notes', warn_allergen: 'Warning, someone in your room is allergic to',
   no_meals: 'There are no meals to order right now.', err_closed: 'Orders for this meal are closed.',
-  err_generic: 'Something went wrong. Please try again.', err_empty: 'Choose at least one dish or press "I won\'t eat".',
-  none: 'None', on: 'on',
+  err_generic: 'Something went wrong. Please try again.', err_empty: 'Choose at least one dish or press "We won\'t eat".',
+  none: 'None', portions: 'portions', people_room: 'People in the room', qty_hint: 'Choose how many portions of each dish.',
 };
 const de: typeof it = {
   login_title: 'Anmelden', login_sub: 'Geben Sie Ihre Zimmernummer und die PIN von der Rezeption ein.',
@@ -67,19 +67,39 @@ const de: typeof it = {
   events: 'Veranstaltungen in Cesenatico', no_events: 'Während Ihres Aufenthalts sind keine Veranstaltungen geplant.',
   open_until: 'Bestellungen sind geöffnet bis', go_order: 'Gerichte auswählen',
   orders_info: 'Sie können Ihre Gerichte am Vortag von 18:00 bis 22:00 Uhr auswählen.',
-  lunch: 'Mittagessen', dinner: 'Abendessen', first: 'Erster Gang', second: 'Zweiter Gang',
+  lunch: 'Mittagessen', dinner: 'Abendessen', first: 'Erste Gänge', second: 'Zweite Gänge',
   of_the_day: 'Gerichte des Tages', always: 'Nichts dabei? Immer verfügbare Alternativen',
-  skip_meal: 'Ich esse nicht', save: 'Speichern', saved: 'Gespeichert', saving: 'Speichern…',
+  skip_meal: 'Wir essen nicht', save: 'Speichern', save_order: 'Bestellung speichern', saved: 'Gespeichert', saving: 'Speichern…',
   status_todo: 'Offen', status_done: 'Erledigt', status_skip: 'Sie essen nicht',
   closes_in: 'Schließt in', opens_at: 'Öffnet um', closed: 'Bestellung geschlossen', not_open: 'Noch nicht geöffnet',
   allergies_title: 'Allergien und Unverträglichkeiten',
-  allergies_hint: 'Wählen Sie Ihre Allergien und schreiben Sie weitere Unverträglichkeiten: die Küche sieht sie.',
-  other_notes: 'Weitere Unverträglichkeiten oder Hinweise', warn_allergen: 'Achtung, dieses Gericht enthält',
+  allergies_hint: 'Wählen Sie für jede Person im Zimmer die Allergien und schreiben Sie weitere Unverträglichkeiten: die Küche sieht sie.',
+  other_notes: 'Weitere Unverträglichkeiten oder Hinweise', warn_allergen: 'Achtung, jemand im Zimmer ist allergisch gegen',
   no_meals: 'Derzeit gibt es keine Mahlzeiten zu bestellen.', err_closed: 'Die Bestellung für diese Mahlzeit ist geschlossen.',
-  err_generic: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', err_empty: 'Wählen Sie mindestens ein Gericht oder drücken Sie "Ich esse nicht".',
-  none: 'Keines', on: 'am',
+  err_generic: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', err_empty: 'Wählen Sie mindestens ein Gericht oder drücken Sie "Wir essen nicht".',
+  none: 'Keines', portions: 'Portionen', people_room: 'Personen im Zimmer', qty_hint: 'Wählen Sie, wie viele Portionen von jedem Gericht.',
+};
+const fr: typeof it = {
+  login_title: 'Connexion', login_sub: 'Saisissez votre numéro de chambre et le code PIN reçu à la réception.',
+  room: 'Chambre', pin: 'PIN', enter: 'Entrer', bad_login: 'Chambre ou PIN incorrect.',
+  too_many: 'Trop de tentatives. Réessayez dans quelques minutes.', logout: 'Quitter', home: 'Accueil', order: 'Choisir les repas',
+  welcome: 'Bienvenue', weather: 'La météo à Cesenatico', now: 'Maintenant', rain: 'pluie',
+  events: 'Événements à Cesenatico', no_events: 'Aucun événement prévu pendant votre séjour.',
+  open_until: 'Les commandes sont ouvertes jusqu\'à', go_order: 'Choisissez vos plats',
+  orders_info: 'Vous pouvez choisir vos plats de 18h00 à 22h00 la veille.',
+  lunch: 'Déjeuner', dinner: 'Dîner', first: 'Premiers plats', second: 'Seconds plats',
+  of_the_day: 'Plats du jour', always: 'Rien ne vous convient ? Alternatives toujours disponibles',
+  skip_meal: 'Nous ne mangeons pas', save: 'Enregistrer', save_order: 'Enregistrer la commande', saved: 'Enregistré', saving: 'Enregistrement…',
+  status_todo: 'À remplir', status_done: 'Rempli', status_skip: 'Vous ne mangez pas',
+  closes_in: 'Ferme dans', opens_at: 'Ouvre à', closed: 'Commandes fermées', not_open: 'Pas encore ouvert',
+  allergies_title: 'Allergies et intolérances',
+  allergies_hint: 'Pour chaque personne de la chambre, sélectionnez les allergies et indiquez les autres intolérances : la cuisine les verra.',
+  other_notes: 'Autres intolérances ou remarques', warn_allergen: 'Attention, quelqu\'un dans la chambre est allergique à',
+  no_meals: 'Aucun repas à commander pour le moment.', err_closed: 'Les commandes pour ce repas sont fermées.',
+  err_generic: 'Une erreur est survenue. Veuillez réessayer.', err_empty: 'Choisissez au moins un plat ou appuyez sur « Nous ne mangeons pas ».',
+  none: 'Aucun', portions: 'portions', people_room: 'Personnes dans la chambre', qty_hint: 'Choisissez le nombre de portions pour chaque plat.',
 };
 
 export type Dict = typeof it;
-export const DICTS: Record<Lang, Dict> = { it, en, de };
+export const DICTS: Record<Lang, Dict> = { it, en, de, fr };
 export function dictFor(lang: Lang): Dict { return DICTS[lang]; }

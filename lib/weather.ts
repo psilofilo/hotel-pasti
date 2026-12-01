@@ -27,18 +27,18 @@ export async function getWeather(): Promise<Weather | null> {
   }
 }
 
-const W = (icon: string, it: string, en: string, de: string) => ({ icon, it, en, de });
+const W = (icon: string, it: string, en: string, de: string, fr: string) => ({ icon, it, en, de, fr });
 export function wmo(code: number, lang: string): { icon: string; label: string } {
-  let x = W('☁️', 'Coperto', 'Overcast', 'Bedeckt');
-  if (code === 0) x = W('☀️', 'Sereno', 'Clear', 'Klar');
-  else if (code <= 2) x = W('🌤️', 'Poco nuvoloso', 'Partly cloudy', 'Leicht bewölkt');
-  else if (code === 3) x = W('☁️', 'Coperto', 'Overcast', 'Bedeckt');
-  else if (code <= 48) x = W('🌫️', 'Nebbia', 'Fog', 'Nebel');
-  else if (code <= 57) x = W('🌦️', 'Pioggerella', 'Drizzle', 'Nieselregen');
-  else if (code <= 67) x = W('🌧️', 'Pioggia', 'Rain', 'Regen');
-  else if (code <= 77) x = W('❄️', 'Neve', 'Snow', 'Schnee');
-  else if (code <= 82) x = W('🌦️', 'Rovesci', 'Showers', 'Schauer');
-  else if (code <= 86) x = W('❄️', 'Nevischio', 'Snow showers', 'Schneeschauer');
-  else x = W('⛈️', 'Temporale', 'Thunderstorm', 'Gewitter');
+  let x = W('☁️', 'Coperto', 'Overcast', 'Bedeckt', 'Couvert');
+  if (code === 0) x = W('☀️', 'Sereno', 'Clear', 'Klar', 'Dégagé');
+  else if (code <= 2) x = W('🌤️', 'Poco nuvoloso', 'Partly cloudy', 'Leicht bewölkt', 'Peu nuageux');
+  else if (code === 3) x = W('☁️', 'Coperto', 'Overcast', 'Bedeckt', 'Couvert');
+  else if (code <= 48) x = W('🌫️', 'Nebbia', 'Fog', 'Nebel', 'Brouillard');
+  else if (code <= 57) x = W('🌦️', 'Pioggerella', 'Drizzle', 'Nieselregen', 'Bruine');
+  else if (code <= 67) x = W('🌧️', 'Pioggia', 'Rain', 'Regen', 'Pluie');
+  else if (code <= 77) x = W('❄️', 'Neve', 'Snow', 'Schnee', 'Neige');
+  else if (code <= 82) x = W('🌦️', 'Rovesci', 'Showers', 'Schauer', 'Averses');
+  else if (code <= 86) x = W('❄️', 'Nevischio', 'Snow showers', 'Schneeschauer', 'Averses de neige');
+  else x = W('⛈️', 'Temporale', 'Thunderstorm', 'Gewitter', 'Orage');
   return { icon: x.icon, label: (x as any)[lang] || x.it };
 }

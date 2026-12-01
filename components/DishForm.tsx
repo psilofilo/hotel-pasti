@@ -4,8 +4,8 @@ import { saveDish } from '@/app/admin/actions';
 export default function DishForm({ dish }: { dish?: any }) {
   const d = dish || {};
   return (
-    <form action={saveDish} className="card grid gap-4 sm:grid-cols-3">
-      <h2 className="text-xl font-bold sm:col-span-3">{dish ? 'Modifica piatto' : 'Nuovo piatto'}</h2>
+    <form action={saveDish} className="card grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <h2 className="text-xl font-bold col-span-full">{dish ? 'Modifica piatto' : 'Nuovo piatto'}</h2>
       {dish && <input type="hidden" name="id" value={dish.id} />}
       <div>
         <label className="label">Portata</label>
@@ -18,7 +18,7 @@ export default function DishForm({ dish }: { dish?: any }) {
         <input type="checkbox" name="fixed" defaultChecked={!!d.fixed} className="h-5 w-5" />
         Alternativa sempre disponibile (non va inserita nel menu del giorno)
       </label>
-      {(['it', 'en', 'de'] as const).map((l) => (
+      {(['it', 'en', 'de', 'fr'] as const).map((l) => (
         <div key={l}>
           <label className="label">Nome ({l.toUpperCase()}){l === 'it' ? ' *' : ''}</label>
           <input name={`name_${l}`} defaultValue={d[`name_${l}`] || ''} required={l === 'it'} className="input" />
@@ -26,7 +26,7 @@ export default function DishForm({ dish }: { dish?: any }) {
           <textarea name={`desc_${l}`} defaultValue={d[`desc_${l}`] || ''} rows={2} className="input" />
         </div>
       ))}
-      <fieldset className="sm:col-span-3">
+      <fieldset className="col-span-full">
         <legend className="label">Allergeni presenti</legend>
         <div className="flex flex-wrap gap-2">
           {ALLERGENS.map((a) => (
@@ -37,7 +37,7 @@ export default function DishForm({ dish }: { dish?: any }) {
           ))}
         </div>
       </fieldset>
-      <button className="btn-primary sm:col-span-3">Salva piatto</button>
+      <button className="btn-primary col-span-full">Salva piatto</button>
     </form>
   );
 }

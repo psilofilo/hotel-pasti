@@ -28,7 +28,7 @@ export default async function Dishes({ searchParams }: { searchParams: Promise<{
             <div key={d.id} className="card flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-semibold">{d.name_it} {d.fixed && <span className="chip bg-sun/40">sempre disponibile</span>}</p>
-                <p className="text-sm text-navy/70">{d.name_en || '—'} · {d.name_de || '—'}</p>
+                <p className="text-sm text-navy/70">{d.name_en || '—'} · {d.name_de || '—'} · {d.name_fr || '—'}</p>
               </div>
               <div className="flex gap-2">
                 <Link href={`/admin/dishes/${d.id}`} className="btn-ghost">Modifica</Link>

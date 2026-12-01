@@ -5,7 +5,7 @@ import { saveOrderAction } from '@/app/actions';
 
 export type D = { id: string; name: string; desc: string; allergens: string[] };
 export type P = { id: string; name: string; allergens: string[] };
-export type Init = { status: 'compilato' | 'non_mangia' | null; primo: string | null; secondo: string | null };
+export type Init = { status: 'compilato' | 'non_mangia' | null; qty: Record<string, number> };
 
 type Props = {
   mealId: string;
@@ -14,7 +14,7 @@ type Props = {
   opensAtLabel: string;
   persons: P[];
   primi: D[]; altPrimi: D[]; secondi: D[]; altSecondi: D[];
-  initial: Record<string, Init>;
+  initial: Init;
   t: Record<string, string>;
   labels: Record<string, string>;
 };
@@ -35,124 +35,123 @@ function Countdown({ closesAt, label }: { closesAt: string; label: string }) {
   return <span className="chip bg-sun/40 font-semibold">{label} {left}</span>;
 }
 
-function Option({ d, selected, disabled, person, labels, onClick }: {
-  d: D; selected: boolean; disabled: boolean; person: P; labels: Record<string, string>; onClick: () => void;
+function Dish({ d, qty, readOnly, persons, labels, onChange }: {
+  d: D; qty: number; readOnly: boolean; persons: P[]; labels: Record<string, string>; onChange: (n: number) => void;
 }) {
+  const sel = qty > 0;
+  const roomAllergens = new Set(persons.flatMap((p) => p.allergens));
   return (
-    <button
-      type="button" disabled={disabled} aria-pressed={selected} onClick={onClick}
-      className={`w-full rounded-xl p-3 text-left ring-1 transition ${
-        selected ? 'bg-navy text-white ring-navy' : 'bg-white ring-navy/20 hover:bg-navy/5'
-      } disabled:cursor-default`}
-    >
-      <span className="block font-semibold">{d.name}</span>
-      {d.desc && <span className={`block text-sm ${selected ? 'text-white/80' : 'text-navy/70'}`}>{d.desc}</span>}
-      {d.allergens.length > 0 && (
-        <span className="mt-1 flex flex-wrap gap-1">
-          {d.allergens.map((a) =>
-            person.allergens.includes(a)
-              ? <span key={a} className="chip-warn">⚠ {labels[a]}</span>
-              : <span key={a} className={`chip ${selected ? 'bg-white/20 text-white' : ''}`}>{labels[a]}</span>,
-          )}
-        </span>
-      )}
-    </button>
+    <div className={`flex items-center justify-between gap-3 rounded-xl p-3 ring-1 ${sel ? 'bg-navy text-white ring-navy' : 'bg-white ring-navy/20'}`}>
+      <div className="min-w-0">
+        <p className="font-semibold">{d.name}</p>
+        {d.desc && <p className={`text-sm ${sel ? 'text-white/80' : 'text-navy/70'}`}>{d.desc}</p>}
+        {d.allergens.length > 0 && (
+          <span className="mt-1 flex flex-wrap gap-1">
+            {d.allergens.map((a) =>
+              roomAllergens.has(a)
+                ? <span key={a} className="chip-warn">⚠ {labels[a]}</span>
+                : <span key={a} className={`chip ${sel ? 'bg-white/20 text-white' : ''}`}>{labels[a]}</span>,
+            )}
+          </span>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        {!readOnly && (
+          <button type="button" aria-label="−" disabled={qty === 0} onClick={() => onChange(qty - 1)}
+            className={`h-10 w-10 rounded-full text-xl font-bold ring-1 disabled:opacity-30 ${sel ? 'bg-white/10 ring-white/40' : 'bg-white ring-navy/30'}`}>−</button>
+        )}
+        <span className="w-8 text-center text-xl font-bold" aria-live="polite">{qty}</span>
+        {!readOnly && (
+          <button type="button" aria-label="+" disabled={qty >= 20} onClick={() => onChange(qty + 1)}
+            className={`h-10 w-10 rounded-full text-xl font-bold ring-1 ${sel ? 'bg-white text-navy ring-white' : 'bg-navy text-white ring-navy'}`}>+</button>
+        )}
+      </div>
+    </div>
   );
 }
 
-function PersonOrder({ person, mealId, state, primi, altPrimi, secondi, altSecondi, init, t, labels }: {
-  person: P; mealId: string; state: Props['state']; primi: D[]; altPrimi: D[]; secondi: D[]; altSecondi: D[];
-  init: Init; t: Record<string, string>; labels: Record<string, string>;
-}) {
-  const [primo, setPrimo] = useState<string | null>(init.primo);
-  const [secondo, setSecondo] = useState<string | null>(init.secondo);
-  const [status, setStatus] = useState<Init['status']>(init.status);
+export default function OrderForm(p: Props) {
+  const [qty, setQty] = useState<Record<string, number>>(p.initial.qty);
+  const [status, setStatus] = useState<Init['status']>(p.initial.status);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
-  const readOnly = state !== 'open';
-  const skipped = status === 'non_mangia' && !primo && !secondo;
+  const t = p.t;
+  const readOnly = p.state !== 'open';
 
-  const all = [...primi, ...altPrimi, ...secondi, ...altSecondi];
-  const warnings = [primo, secondo].filter(Boolean).flatMap((id) => {
-    const d = all.find((x) => x.id === id);
-    return d ? d.allergens.filter((a) => person.allergens.includes(a)).map((a) => `${d.name}: ${labels[a]}`) : [];
-  });
+  const all = [...p.primi, ...p.altPrimi, ...p.secondi, ...p.altSecondi];
+  const sum = (list: D[]) => list.reduce((n, d) => n + (qty[d.id] || 0), 0);
+  const nPrimi = sum([...p.primi, ...p.altPrimi]);
+  const nSecondi = sum([...p.secondi, ...p.altSecondi]);
 
+  const warnings = all.filter((d) => (qty[d.id] || 0) > 0).flatMap((d) =>
+    p.persons.flatMap((person) =>
+      d.allergens.filter((a) => person.allergens.includes(a)).map((a) => `${d.name}: ${labels(a)} (${person.name})`),
+    ),
+  );
+  function labels(a: string) { return p.labels[a]; }
+
+  function change(id: string, n: number) {
+    setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(20, n)) }));
+    setMsg(null);
+    if (status === 'non_mangia') setStatus(null);
+  }
   function save(skip: boolean) {
     setMsg(null);
+    const items = skip ? [] : Object.entries(qty).filter(([, n]) => n > 0).map(([dishId, n]) => ({ dishId, qty: n }));
     start(async () => {
-      const r = await saveOrderAction(person.id, mealId, skip, skip ? null : primo, skip ? null : secondo);
+      const r = await saveOrderAction(p.mealId, skip, items);
       if (r.ok) {
-        if (skip) { setPrimo(null); setSecondo(null); }
+        if (skip) setQty({});
         setStatus(skip ? 'non_mangia' : 'compilato');
         setMsg({ ok: true, text: t.saved });
         router.refresh();
       } else setMsg({ ok: false, text: t[r.error || 'err_generic'] || t.err_generic });
     });
   }
-  const pickCourse = (cur: string | null, set: (v: string | null) => void, id: string) => {
-    if (readOnly) return;
-    set(cur === id ? null : id);
-    setMsg(null);
-    if (status === 'non_mangia') setStatus(null);
-  };
 
-  const course = (title: string, day: D[], alt: D[], cur: string | null, set: (v: string | null) => void) => (
-    <div className="mt-4">
-      <h4 className="font-display text-lg font-bold">{title}</h4>
+  const course = (title: string, day: D[], alt: D[]) => (
+    <div className="mt-5">
+      <h4 className="font-display text-xl font-bold">{title}</h4>
       <div className="mt-2 space-y-2">
-        {day.map((d) => <Option key={d.id} d={d} person={person} labels={labels} selected={cur === d.id} disabled={readOnly} onClick={() => pickCourse(cur, set, d.id)} />)}
+        {day.map((d) => <Dish key={d.id} d={d} qty={qty[d.id] || 0} readOnly={readOnly} persons={p.persons} labels={p.labels} onChange={(n) => change(d.id, n)} />)}
       </div>
       <p className="mb-2 mt-3 text-sm font-semibold text-navy/70">{t.always}</p>
-      <div className="grid gap-2 sm:grid-cols-3">
-        {alt.map((d) => <Option key={d.id} d={d} person={person} labels={labels} selected={cur === d.id} disabled={readOnly} onClick={() => pickCourse(cur, set, d.id)} />)}
+      <div className="space-y-2">
+        {alt.map((d) => <Dish key={d.id} d={d} qty={qty[d.id] || 0} readOnly={readOnly} persons={p.persons} labels={p.labels} onChange={(n) => change(d.id, n)} />)}
       </div>
     </div>
   );
 
+  const skipped = status === 'non_mangia' && nPrimi + nSecondi === 0;
   const badge = status === 'compilato' ? ['bg-green-100 text-green-800', t.status_done]
     : skipped ? ['bg-navy/10', t.status_skip] : ['bg-sun/40', t.status_todo];
 
   return (
     <div className="card">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xl font-bold">{person.name}</h3>
+      <div className="flex flex-wrap items-center gap-2">
+        {p.state === 'open' && <Countdown closesAt={p.closesAt} label={t.closes_in} />}
+        {p.state === 'upcoming' && <span className="chip">{t.not_open} · {t.opens_at} {p.opensAtLabel}</span>}
+        {p.state === 'closed' && <span className="chip">{t.closed}</span>}
         <span className={`chip font-semibold ${badge[0]}`}>{badge[1]}</span>
+        <span className="chip">{t.people_room}: {p.persons.length}</span>
       </div>
-      {course(t.first, primi, altPrimi, primo, setPrimo)}
-      {course(t.second, secondi, altSecondi, secondo, setSecondo)}
+      {p.state === 'open' && <p className="mt-2 text-sm text-navy/70">{t.qty_hint}</p>}
+      {course(t.first, p.primi, p.altPrimi)}
+      {course(t.second, p.secondi, p.altSecondi)}
       {warnings.length > 0 && (
         <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800">⚠ {t.warn_allergen}: {warnings.join(' · ')}</p>
       )}
-      {!readOnly && (
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button type="button" className="btn-primary" disabled={pending} onClick={() => save(false)}>
-            {pending ? t.saving : t.save}
-          </button>
-          <button type="button" className="btn-ghost" disabled={pending} onClick={() => save(true)}>{t.skip_meal}</button>
-          {msg && <span className={`text-sm font-semibold ${msg.ok ? 'text-green-700' : 'text-red-700'}`}>{msg.ok ? '✓ ' : ''}{msg.text}</span>}
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function OrderForm(p: Props) {
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {p.state === 'open' && <Countdown closesAt={p.closesAt} label={p.t.closes_in} />}
-        {p.state === 'upcoming' && <span className="chip">{p.t.not_open} · {p.t.opens_at} {p.opensAtLabel}</span>}
-        {p.state === 'closed' && <span className="chip">{p.t.closed}</span>}
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-navy/10 pt-4">
+        <p className="mr-auto font-semibold">{t.first}: {nPrimi} · {t.second}: {nSecondi}</p>
+        {!readOnly && (
+          <>
+            <button type="button" className="btn-primary" disabled={pending} onClick={() => save(false)}>{pending ? t.saving : t.save_order}</button>
+            <button type="button" className="btn-ghost" disabled={pending} onClick={() => save(true)}>{t.skip_meal}</button>
+          </>
+        )}
+        {msg && <span className={`w-full text-sm font-semibold ${msg.ok ? 'text-green-700' : 'text-red-700'}`}>{msg.ok ? '✓ ' : ''}{msg.text}</span>}
       </div>
-      {p.persons.map((person) => (
-        <PersonOrder
-          key={person.id} person={person} mealId={p.mealId} state={p.state}
-          primi={p.primi} altPrimi={p.altPrimi} secondi={p.secondi} altSecondi={p.altSecondi}
-          init={p.initial[person.id] || { status: null, primo: null, secondo: null }} t={p.t} labels={p.labels}
-        />
-      ))}
     </div>
   );
 }

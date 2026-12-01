@@ -77,8 +77,8 @@ export async function saveDish(fd: FormData) {
   const row = {
     course: s(fd, 'course') === 'secondo' ? 'secondo' : 'primo',
     fixed: fd.get('fixed') === 'on',
-    name_it: s(fd, 'name_it'), name_en: s(fd, 'name_en'), name_de: s(fd, 'name_de'),
-    desc_it: s(fd, 'desc_it'), desc_en: s(fd, 'desc_en'), desc_de: s(fd, 'desc_de'),
+    name_it: s(fd, 'name_it'), name_en: s(fd, 'name_en'), name_de: s(fd, 'name_de'), name_fr: s(fd, 'name_fr'),
+    desc_it: s(fd, 'desc_it'), desc_en: s(fd, 'desc_en'), desc_de: s(fd, 'desc_de'), desc_fr: s(fd, 'desc_fr'),
     allergens: fd.getAll('allergens').map(String).filter((a) => ALLERGEN_KEYS.includes(a)),
   };
   if (!row.name_it) redirect('/admin/dishes?e=1');
@@ -124,8 +124,8 @@ export async function saveEvent(fd: FormData) {
   await requireStaff();
   const row = {
     date_from: s(fd, 'date_from'), date_to: s(fd, 'date_to') || null,
-    title_it: s(fd, 'title_it'), title_en: s(fd, 'title_en'), title_de: s(fd, 'title_de'),
-    desc_it: s(fd, 'desc_it'), desc_en: s(fd, 'desc_en'), desc_de: s(fd, 'desc_de'),
+    title_it: s(fd, 'title_it'), title_en: s(fd, 'title_en'), title_de: s(fd, 'title_de'), title_fr: s(fd, 'title_fr'),
+    desc_it: s(fd, 'desc_it'), desc_en: s(fd, 'desc_en'), desc_de: s(fd, 'desc_de'), desc_fr: s(fd, 'desc_fr'),
     location: s(fd, 'location'), url: s(fd, 'url'),
   };
   if (!row.date_from || !row.title_it) redirect('/admin/events?e=1');

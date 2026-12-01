@@ -42,7 +42,7 @@ export function romeLocalToUtc(local: string): string {
   const [d, t] = local.split('T');
   return romeToUtcIso(d, t);
 }
-const LOCALES: Record<string, string> = { it: 'it-IT', en: 'en-GB', de: 'de-DE' };
+const LOCALES: Record<string, string> = { it: 'it-IT', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' };
 export function fmtDate(date: string, lang: string, opts: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long' }) {
   return new Date(date + 'T12:00:00Z').toLocaleDateString(LOCALES[lang] || 'it-IT', { ...opts, timeZone: 'UTC' });
 }

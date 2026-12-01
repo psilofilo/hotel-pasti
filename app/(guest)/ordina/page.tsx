@@ -25,12 +25,11 @@ export default async function OrderPage() {
     a.meal_date === b.meal_date ? (a.meal_type === 'pranzo' ? -1 : 1) : a.meal_date < b.meal_date ? -1 : 1);
 
   const mealIds = mealList.map((m: any) => m.id);
-  const personIds = (persons || []).map((p: any) => p.id);
   const [{ data: md }, { data: fixed }, { data: orders }] = await Promise.all([
     mealIds.length ? sb.from('meal_dishes').select('meal_id,dishes(*)').in('meal_id', mealIds) : { data: [] },
     sb.from('dishes').select('*').eq('fixed', true).eq('active', true).order('name_it'),
-    mealIds.length && personIds.length
-      ? sb.from('orders').select('person_id,meal_id,status,order_items(dish_id,course)').in('meal_id', mealIds).in('person_id', personIds)
+    mealIds.length
+      ? sb.from('orders').select('meal_id,status,order_items(dish_id,qty)').eq('stay_id', stay.id).in('meal_id', mealIds)
       : { data: [] },
   ]);
 
@@ -54,14 +53,11 @@ export default async function OrderPage() {
 
       {mealList.map((m: any) => {
         const dishes = (md || []).filter((x: any) => x.meal_id === m.id).map((x: any) => x.dishes).filter((d: any) => d && d.active);
-        const initial: Record<string, any> = {};
-        (orders || []).filter((o: any) => o.meal_id === m.id).forEach((o: any) => {
-          initial[o.person_id] = {
-            status: o.status,
-            primo: o.order_items.find((i: any) => i.course === 'primo')?.dish_id ?? null,
-            secondo: o.order_items.find((i: any) => i.course === 'secondo')?.dish_id ?? null,
-          };
-        });
+        const o: any = (orders || []).find((x: any) => x.meal_id === m.id);
+        const initial = {
+          status: o ? o.status : null,
+          qty: Object.fromEntries((o?.order_items || []).map((i: any) => [i.dish_id, i.qty])),
+        };
         return (
           <section key={m.id} className="space-y-3">
             <h2 className="text-2xl font-bold">

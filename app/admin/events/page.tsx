@@ -15,12 +15,12 @@ export default async function EventsAdmin({ searchParams }: { searchParams: Prom
       <h1 className="text-3xl font-bold">Eventi a Cesenatico</h1>
       {sp.ok && <p className="rounded-xl bg-green-50 p-3 text-green-800">Evento salvato.</p>}
       {sp.e && <p className="rounded-xl bg-red-50 p-3 text-red-800">Data di inizio e titolo italiano sono obbligatori.</p>}
-      <form action={saveEvent} className="card grid gap-4 sm:grid-cols-3">
-        <h2 className="text-xl font-bold sm:col-span-3">Nuovo evento</h2>
+      <form action={saveEvent} className="card grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 className="text-xl font-bold col-span-full">Nuovo evento</h2>
         <div><label className="label">Dal *</label><input type="date" name="date_from" required className="input" /></div>
         <div><label className="label">Al (se dura più giorni)</label><input type="date" name="date_to" className="input" /></div>
         <div><label className="label">Luogo</label><input name="location" className="input" /></div>
-        {(['it', 'en', 'de'] as const).map((l) => (
+        {(['it', 'en', 'de', 'fr'] as const).map((l) => (
           <div key={l}>
             <label className="label">Titolo ({l.toUpperCase()}){l === 'it' ? ' *' : ''}</label>
             <input name={`title_${l}`} required={l === 'it'} className="input" />
@@ -28,8 +28,8 @@ export default async function EventsAdmin({ searchParams }: { searchParams: Prom
             <textarea name={`desc_${l}`} rows={2} className="input" />
           </div>
         ))}
-        <div className="sm:col-span-3"><label className="label">Link (facoltativo)</label><input name="url" type="url" className="input" placeholder="https://" /></div>
-        <button className="btn-primary sm:col-span-3">Aggiungi evento</button>
+        <div className="col-span-full"><label className="label">Link (facoltativo)</label><input name="url" type="url" className="input" placeholder="https://" /></div>
+        <button className="btn-primary col-span-full">Aggiungi evento</button>
       </form>
       <section className="space-y-2">
         {(data || []).map((ev: any) => (
